@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Ranzz Aerospace System</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&display=swap" rel="stylesheet">
+
+<style>
+
+*{
+margin:0;
+padding:0;
+box-sizing:border-box;
+font-family:'Orbitron',sans-serif;
+}
+
+body{
+background:#030307;
+color:white;
+height:100vh;
+display:flex;
+justify-content:center;
+align-items:center;
+overflow:hidden;
+}
+
+/* glowing background */
+body::before{
+content:'';
+position:absolute;
+width:900px;
+height:900px;
+background:radial-gradient(circle,#00ffd544,transparent 60%);
+filter:blur(160px);
+animation:float 10s infinite alternate;
+}
+
+@keyframes float{
+from{transform:translate(-250px,-150px);}
+to{transform:translate(250px,150px);}
+}
+
+/* cards */
+
+.card{
+width:420px;
+padding:45px;
+border-radius:26px;
+background:rgba(255,255,255,0.025);
+backdrop-filter:blur(30px);
+border:1px solid rgba(0,255,213,0.15);
+box-shadow:0 0 70px rgba(0,255,213,0.15);
+text-align:center;
+}
+
+h1{
+letter-spacing:3px;
+margin-bottom:30px;
+color:#00ffd5;
+}
+
+/* input */
+
+.input{
+width:100%;
+padding:15px;
+margin:10px 0;
+border-radius:14px;
+border:none;
+outline:none;
+background:rgba(255,255,255,0.05);
+color:white;
+transition:.25s;
+}
+
+.input:focus{
+box-shadow:0 0 20px #00ffd577;
+}
+
+/* button */
+
+button{
+width:100%;
+padding:15px;
+margin-top:12px;
+border:none;
+border-radius:16px;
+background:linear-gradient(90deg,#00ffd5,#00aaff);
+color:#002a2a;
+font-weight:800;
+cursor:pointer;
+transition:.3s;
+}
+
+button:hover{
+transform:scale(1.05);
+box-shadow:0 0 30px #00ffd5;
+}
+
+#error{
+color:#ff5c7a;
+display:none;
+margin-top:10px;
+}
+
+/* DASHBOARD */
+
+#dashboard{
+display:none;
+position:absolute;
+top:0;
+left:0;
+width:100%;
+height:100%;
+flex-direction:column;
+background:#020204;
+}
+
+.topbar{
+padding:20px 30px;
+border-bottom:1px solid rgba(0,255,213,0.15);
+color:#00ffd5;
+letter-spacing:3px;
+}
+
+/* uploader */
+
+.uploader{
+padding:25px;
+border-bottom:1px solid rgba(0,255,213,0.1);
+display:flex;
+gap:15px;
+align-items:center;
+flex-wrap:wrap;
+}
+
+input[type=file]{
+color:#00ffd5;
+}
+
+/* layout */
+
+.content{
+flex:1;
+display:flex;
+flex-direction:column;
+padding:20px;
+gap:20px;
+overflow:auto;
+}
+
+/* source viewer */
+
+.sourceBox{
+background:rgba(255,255,255,0.03);
+border-radius:18px;
+border:1px solid rgba(0,255,213,0.12);
+padding:20px;
+}
+
+.sourceBox h2{
+color:#00ffd5;
+margin-bottom:10px;
+font-size:14px;
+letter-spacing:2px;
+}
+
+pre{
+white-space:pre-wrap;
+word-wrap:break-word;
+color:#00ffbf;
+font-family:monospace;
+font-size:13px;
+}
+
+/* preview */
+
+.previewBox{
+flex:1;
+border-radius:18px;
+overflow:hidden;
+border:1px solid rgba(0,255,213,0.12);
+}
+
+iframe{
+width:100%;
+height:500px;
+border:none;
+background:white;
+}
+
+</style>
+</head>
+
+<body>
+
+<!-- LOGIN -->
+<div class="card" id="login">
+<h1>RANZZ ACCESS</h1>
+
+<input class="input" id="user" placeholder="Username">
+<input class="input" id="pass" type="password" placeholder="Password">
+
+<button onclick="login()">ENTER</button>
+
+<div id="error">Access Denied</div>
+</div>
+
+
+<!-- DASHBOARD -->
+<div id="dashboard">
+
+<div class="topbar">
+RANZZ NASA FILE ENGINE
+</div>
+
+<div class="uploader">
+<input type="file" id="fileInput" accept=".html">
+<button onclick="loadFile()">LOAD FILE</button>
+<span>Tekan ENTER juga bisa 🚀</span>
+</div>
+
+<div class="content">
+
+<div class="previewBox">
+<iframe id="preview"></iframe>
+</div>
+
+<div class="sourceBox">
+<h2>HTML DETAIL</h2>
+<pre id="source"></pre>
+</div>
+
+</div>
+</div>
+
+
+<script>
+
+/* LOGIN */
+
+function login(){
+
+let u=document.getElementById('user').value;
+let p=document.getElementById('pass').value;
+
+if(u==="Ranzz" && p==="Ranzz"){
+
+document.getElementById('login').style.display="none";
+
+let dash=document.getElementById('dashboard');
+dash.style.display="flex";
+
+}else{
+document.getElementById('error').style.display="block";
+}
+
+}
+
+/* ENTER key support */
+
+document.addEventListener('keydown',function(e){
+if(e.key==="Enter" && document.getElementById('dashboard').style.display==="flex"){
+loadFile();
+}
+});
+
+/* LOAD FILE */
+
+function loadFile(){
+
+const file=document.getElementById('fileInput').files[0];
+if(!file) return;
+
+const reader=new FileReader();
+
+reader.onload=function(e){
+
+const html=e.target.result;
+
+/* preview */
+document.getElementById('preview').srcdoc=html;
+
+/* detailed source */
+document.getElementById('source').textContent=html;
+
+}
+
+reader.readAsText(file);
+
+}
+
+</script>
+
+</body>
+  </html>
